@@ -1,7 +1,7 @@
 import unittest
 from datetime import datetime, timedelta, timezone
 
-from qhp_reference import (
+from reference.qhp_reference import (
     HandshakeError, ReferencePeer, ReplayGuard, authorize_capability,
     canonical_digest, capability_without_approval,
 )
