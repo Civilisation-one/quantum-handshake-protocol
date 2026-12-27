@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://civilisation.one/schemas/qhp-capability-001.schema.json",
+  "title": "QHP-001 Capability",
+  "description": "A narrowly scoped authorization request or grant. A schema-valid object is not proof of authorization; issuer, signature, policy and approval must be verified independently.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "capability_id",
+    "actor",
+    "action",
+    "resource",
+    "scope",
+    "expiry",
+    "session_lifetime_seconds",
+    "policy_version",
+    "human_approval_required",
+    "audit_requirements"
+  ],
+  "properties": {
+    "capability_id": { "type": "string", "minLength": 1, "maxLength": 256 },
+    "actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["actor_id", "actor_type"],
+      "properties": {
+        "actor_id": { "type": "string", "minLength": 1 },
+        "actor_type": { "enum": ["human", "service", "agent", "executor"] },
+        "credential_fingerprint": { "type": "string" }
+      }
+    },
+    "action": { "type": "string", "minLength": 1, "maxLength": 256 },
+    "resource": { "type": "string", "minLength": 1, "maxLength": 1024 },
+    "scope": {
+      "type": "object",
+      "description": "Explicit operation and data boundaries; implementations must define canonical semantics.",
+      "additionalProperties": true
+    },
+    "expiry": { "type": "string", "format": "date-time" },
+    "session_lifetime_seconds": { "type": "integer", "minimum": 1, "maximum": 86400 },
+    "policy_version": { "type": "string", "minLength": 1 },
+    "evidence_class_constraint": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "enum": ["ESTABLISHED", "SUPPORTED", "HYPOTHESIS", "SPECULATION", "UNKNOWN", "REFUTED"] }
+    },
+    "human_approval_required": { "type": "boolean" },
+    "approval": {
+      "type": "object",
+      "description": "Approval evidence; presence alone is not authorization. Verify approver authority, signature, target action, scope, expiry and policy.",
+      "additionalProperties": false,
+      "required": ["approval_id", "approver_id", "approved_at", "decision", "signature"],
+      "properties": {
+        "approval_id": { "type": "string", "minLength": 1 },
+        "approver_id": { "type": "string", "minLength": 1 },
+        "approved_at": { "type": "string", "format": "date-time" },
+        "decision": { "enum": ["APPROVE", "REJECT"] },
+        "signature": { "type": "string", "minLength": 1 },
+        "bound_request_digest": { "type": "string", "minLength": 1 }
+      }
+    },
+    "audit_requirements": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "enum": ["decision_record", "action_record", "provenance", "tamper_evident_log", "independent_review"] }
+    },
+    "issuer": { "type": "string", "description": "Policy authority identity." },
+    "signature": { "type": "string", "description": "Signature over canonical capability content, excluding this signature field." }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "human_approval_required": { "const": true } }, "required": ["human_approval_required"] },
+      "then": { "required": ["approval"] }
+    }
+  ]
+}
