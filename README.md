@@ -49,3 +49,9 @@ QHP does not itself implement cryptography. Implementations must use maintained,
 ## Contribution rule
 
 Changes to normative protocol behaviour require versioned proposals, threat-model review, reproducible tests and explicit maintainer approval. Preserve prior classifications and contradictory evidence; do not silently rewrite research history.
+
+## Two-peer reference harness
+
+A deliberately limited protocol-logic model is available in `reference/qhp_reference.py`, with tests in `tests/test_two_peer_reference.py`. It exercises state-machine gates, trusted-peer allowlisting, protocol-version rejection, nonce replay rejection, transcript binding, capability actor/expiry checks, and fail-closed approval handling.
+
+**This is not a cryptographic or network implementation.** The harness receives an externally asserted authenticated-channel result and an injected approval verifier. Its replay cache is process-local. It does not establish TLS, validate certificates, verify capability signatures, implement revocation, define a wire encoding, or prove resistance to an active network attacker. Passing these tests is protocol-logic evidence only; it is not QHP conformance or a security audit.
