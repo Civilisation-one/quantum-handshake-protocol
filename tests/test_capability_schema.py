@@ -60,7 +60,7 @@ class CapabilitySchemaTests(unittest.TestCase):
         del item["actor"]
         self.assert_invalid(item)
 
-    def test_empty_scope_is_rejected(self):
+    def test_empty_scope_is_schema_valid_policy_semantics_are_external(self):
         item = valid_capability()
         item["scope"] = {}
         self.assert_valid(item)  # Scope semantics are policy-defined; empty object is schema-valid.
